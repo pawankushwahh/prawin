@@ -197,6 +197,17 @@ app.get('/uploads/:file', (req, res) => {
 });
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
+// On Netlify each request may land on a different instance, so reload the data first.
+let bucketsReady;
+if (process.env.SERVERLESS) {
+  app.use('/api', wrap(async (_req, _res, next) => {
+    bucketsReady ||= ensureBuckets().catch((e) => { bucketsReady = null; throw e; });
+    await bucketsReady;
+    db = await loadDb();
+    next();
+  }));
+}
+
 // Health check. Touches the database, which counts as activity so the Supabase project is not paused.
 // Point a free uptime monitor (every 5 minutes) at this to also keep the host awake.
 app.get('/api/health', wrap(async (_req, res) => {
@@ -427,14 +438,18 @@ app.use((err, _req, res, _next) => {
   res.status(err instanceof multer.MulterError || /image|photo/i.test(msg) ? 400 : 500).json({ error: msg });
 });
 
-(async () => {
-  await ensureBuckets();
-  db = await loadDb();
-  app.listen(PORT, () => {
-    console.log(`Sketchbook running at http://localhost:${PORT}`);
-    console.log(`Admin panel at       http://localhost:${PORT}/admin`);
+module.exports = { app };
+
+if (require.main === module) {
+  (async () => {
+    await ensureBuckets();
+    db = await loadDb();
+    app.listen(PORT, () => {
+      console.log(`Sketchbook running at http://localhost:${PORT}`);
+      console.log(`Admin panel at       http://localhost:${PORT}/admin`);
+    });
+  })().catch((e) => {
+    console.error(e.message);
+    process.exit(1);
   });
-})().catch((e) => {
-  console.error(e.message);
-  process.exit(1);
-});
+}

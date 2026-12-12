@@ -53,6 +53,20 @@ $('logout').onclick = async () => {
 };
 
 // ---------- upload ----------
+// Phones take big photos, and the host limits each request to about 6 MB, so shrink before sending.
+async function shrink(file, maxSide, quality) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', quality));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch { return file; }
+}
 const uploadForm = $('upload-form');
 const fileInput = uploadForm.images;
 const drop = $('drop');
@@ -87,7 +101,24 @@ uploadForm.onsubmit = async (e) => {
   btn.disabled = true;
   btn.textContent = 'Uploading…';
   try {
-    const data = await api('/api/admin/sketches', { method: 'POST', body: new FormData(uploadForm) });
+    // Shrink, then send in batches of about 4 MB to stay under the host's request limit.
+    const files = await Promise.all([...fileInput.files].map((f) => shrink(f, 2400, 0.88)));
+    const batches = [];
+    let cur = [], size = 0;
+    for (const f of files) {
+      if (cur.length && size + f.size > 4e6) { batches.push(cur); cur = []; size = 0; }
+      cur.push(f); size += f.size;
+    }
+    if (cur.length) batches.push(cur);
+    const added = [];
+    for (const batch of batches) {
+      const fd = new FormData(uploadForm);
+      fd.delete('images');
+      batch.forEach((f) => fd.append('images', f));
+      const data = await api('/api/admin/sketches', { method: 'POST', body: fd });
+      added.push(...data.sketches);
+    }
+    const data = { sketches: added };
     sketches.unshift(...data.sketches);
     renderList();
     uploadForm.reset();
@@ -150,7 +181,7 @@ function renderList() {
 
     li.querySelector('[data-act=replace]').onchange = async (e) => {
       const fd = new FormData();
-      fd.append('image', e.target.files[0]);
+      fd.append('image', await shrink(e.target.files[0], 2400, 0.88));
       try {
         const { sketch } = await api(`/api/admin/sketches/${s.id}/image`, { method: 'PUT', body: fd });
         Object.assign(s, sketch);

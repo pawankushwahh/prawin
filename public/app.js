@@ -179,6 +179,20 @@ io.observe(document.querySelector('.hero'));
 io.observe($('order'));
 
 // Order form
+// Phones take big photos, and the host limits each request to about 6 MB, so shrink before sending.
+async function shrink(file, maxSide, quality) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', quality));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch { return file; }
+}
 const form = $('order-form');
 const input = form.elements.photos;
 const drop = $('drop');
@@ -223,7 +237,7 @@ form.onsubmit = async (e) => {
 
   const fd = new FormData();
   for (const k of ['name', 'phone', 'email', 'deadline', 'notes', 'package', 'website']) fd.append(k, f[k].value);
-  chosen.forEach((p) => fd.append('photos', p));
+  for (const p of chosen) fd.append('photos', await shrink(p, 1600, 0.82));
   btn.disabled = true;
   const label = btn.textContent;
   btn.textContent = 'Sending…';
