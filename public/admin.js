@@ -33,6 +33,7 @@ async function showDash() {
   fillSettings(data.settings);
   renderList();
   loadMessages();
+  loadOrders();
 }
 
 $('login-form').onsubmit = async (e) => {
@@ -174,7 +175,7 @@ function renderList() {
 }
 
 // ---------- settings ----------
-const SETTINGS = ['name', 'location', 'email', 'instagram', 'tagline', 'about', 'commissionsNote'];
+const SETTINGS = ['name', 'location', 'email', 'instagram', 'whatsapp', 'turnaround', 'tagline', 'packagesText', 'about', 'commissionsNote'];
 function fillSettings(s) {
   const f = $('settings-form');
   for (const k of SETTINGS) f.elements[k].value = s[k] || '';
@@ -237,6 +238,89 @@ async function loadMessages() {
     };
     actions.append(toggle, del);
     li.append(head, body, actions);
+    box.append(li);
+  }
+}
+
+// ---------- orders ----------
+const STATUSES = ['new', 'in progress', 'delivered', 'cancelled'];
+async function loadOrders() {
+  const { orders } = await api('/api/admin/orders');
+  const box = $('orders');
+  box.replaceChildren();
+  const fresh = orders.filter((o) => o.status === 'new').length;
+  $('order-count').textContent = orders.length ? `(${fresh} new)` : '';
+  $('orders-empty').hidden = orders.length > 0;
+  for (const o of orders) {
+    const li = document.createElement('li');
+    li.className = 'msg' + (o.status === 'delivered' || o.status === 'cancelled' ? ' read' : '');
+    const head = document.createElement('div');
+    head.className = 'msg-head';
+    const who = document.createElement('strong');
+    who.textContent = `${o.name} · #${o.ref}`;
+    head.append(who);
+    const phone = o.phone.replace(/[^\d+]/g, '');
+    if (o.phone) {
+      const wa = document.createElement('a');
+      wa.href = `https://wa.me/${phone.replace(/\D/g, '')}`;
+      wa.target = '_blank'; wa.rel = 'noopener';
+      wa.textContent = o.phone + ' (WhatsApp)';
+      head.append(wa);
+    }
+    if (o.email) {
+      const mail = document.createElement('a');
+      mail.href = `mailto:${o.email}?subject=${encodeURIComponent('Your portrait order #' + o.ref)}`;
+      mail.textContent = o.email;
+      head.append(mail);
+    }
+    const when = document.createElement('span');
+    when.className = 'msg-meta';
+    when.textContent = new Date(o.createdAt).toLocaleString();
+    head.append(when);
+
+    const meta = document.createElement('p');
+    meta.textContent = [o.package, o.deadline && `needed by ${o.deadline}`].filter(Boolean).join(' · ');
+    meta.style.fontWeight = '600';
+    li.append(head, meta);
+    if (o.notes) { const n = document.createElement('p'); n.textContent = o.notes; li.append(n); }
+
+    if (o.photos.length) {
+      const ph = document.createElement('div');
+      ph.className = 'previews';
+      for (const f of o.photos) {
+        const a = document.createElement('a');
+        a.href = `/api/admin/order-photos/${f}`;
+        a.target = '_blank';
+        a.title = 'Open full size';
+        const img = document.createElement('img');
+        img.src = a.href;
+        img.alt = 'Customer photo';
+        img.style.width = img.style.height = '110px';
+        a.append(img);
+        ph.append(a);
+      }
+      li.append(ph);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const sel = document.createElement('select');
+    sel.setAttribute('aria-label', 'Order status');
+    sel.style.cssText = 'padding:.45rem;border-radius:6px;border:1px solid var(--smudge);background:var(--sheet)';
+    for (const s of STATUSES) sel.append(Object.assign(document.createElement('option'), { value: s, textContent: s, selected: s === o.status }));
+    sel.onchange = async () => {
+      try { await api(`/api/admin/orders/${o.id}`, json('PATCH', { status: sel.value })); loadOrders(); toast('Status updated'); }
+      catch (err) { toast(err.message, true); }
+    };
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'danger'; del.textContent = 'Delete';
+    del.onclick = async () => {
+      if (!confirm(`Delete order #${o.ref} from ${o.name}? Their photos are deleted too.`)) return;
+      try { await api(`/api/admin/orders/${o.id}`, { method: 'DELETE' }); loadOrders(); toast('Order deleted'); }
+      catch (err) { toast(err.message, true); }
+    };
+    actions.append(sel, del);
+    li.append(actions);
     box.append(li);
   }
 }
