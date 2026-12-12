@@ -13,26 +13,28 @@ The goal of the site is to turn visitors into customers: they should be able to 
 
 ## Run it
 
-- `npm install`, copy `.env.example` to `.env` and set `ADMIN_PASSWORD`, then `npm start`.
+- `npm install`, copy `.env.example` to `.env` and set `ADMIN_PASSWORD`, `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` (run `supabase.sql` once in Supabase), then `npm start`.
 - Site: http://localhost:3000. Admin: http://localhost:3000/admin.
 - Needs Node 20.12 or newer.
 
 ## How it is built
 
-- `server.js`: Express server and the whole API. No database; data is a JSON file.
+- `server.js`: Express server and the whole API. Data is one JSON document in a Supabase table (`supabase.sql`); images are in Supabase Storage.
 - `public/index.html`, `style.css`, `app.js`: the public site (plain HTML, CSS and JS, no build step).
 - `public/admin.html`, `admin.css`, `admin-base.css`, `admin.js`: the admin panel. `admin-base.css` is the old base stylesheet kept so the admin look doesn't depend on the public styles.
-- `data/db.json`: settings, sketches, orders, messages.
-- `uploads/`: gallery images (served publicly).
-- `order-photos/`: customer photos (private, only served to a signed-in admin through `/api/admin/order-photos/:file`).
+- Supabase `store` table: settings, sketches, orders, messages.
+- Storage bucket `uploads` (public): gallery images, reached through `/uploads/:file`.
+- Storage bucket `order-photos` (private): customer photos, only served to a signed-in admin through `/api/admin/order-photos/:file`.
+- `/api/health` checks the database. An uptime monitor pinging it every 5 minutes keeps the free Render host awake and the free Supabase project from pausing.
+- `render.yaml`: Render deploy config.
 
 ## Rules for changes
 
-- Customer photos must never be served from a public path. Keep them in `order-photos/` behind the admin check.
+- Customer photos must never be served from a public path. Keep them in the private `order-photos` bucket behind the admin check.
 - Keep the order form low-friction: name, a phone or email, and a photo or a note are the only required things.
 - Don't add a build step or heavy framework. Keep it simple enough to run with `npm start`.
 - Public text is plain English, friendly and short. Prices, turnaround time and contact details come from admin settings, not hard-coded.
-- Never commit `.env`, `data/`, `uploads/` or `order-photos/` (already in `.gitignore`).
+- Never commit `.env` or the Supabase service key.
 - Check the public page at phone width (about 390px) as well as desktop after any layout change.
 
 ## Design
