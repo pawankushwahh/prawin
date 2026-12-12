@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin — Sketchbook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600&family=Kalam&family=Young+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin-base.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <!-- Sign in -->
+  <section class="login" id="login" hidden>
+    <form id="login-form" class="panel">
+      <h1>Sign in</h1>
+      <p class="hint">Enter the admin password to manage the gallery.</p>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+      <p class="error" id="login-error" role="alert"></p>
+      <button class="primary" type="submit">Sign in</button>
+      <a class="back" href="/">Back to the gallery</a>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <div id="dash" hidden>
+    <header class="bar">
+      <strong>Sketchbook admin</strong>
+      <nav>
+        <a href="/" target="_blank">View site</a>
+        <button type="button" class="link" id="logout">Sign out</button>
+      </nav>
+    </header>
+
+    <main class="admin">
+      <section class="panel">
+        <h2>Add sketches</h2>
+        <form id="upload-form">
+          <label class="drop" id="drop">
+            <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/gif" multiple required>
+            <span id="drop-text">Drop images here, or click to choose. You can pick several at once.</span>
+          </label>
+          <div id="previews" class="previews"></div>
+          <div class="grid">
+            <label>Title <input name="title" maxlength="120" placeholder="Uses the file name if left blank"></label>
+            <label>Medium <input name="medium" maxlength="80" placeholder="Graphite on paper"></label>
+            <label>Category <input name="category" maxlength="40" list="cat-list" placeholder="Portraits"></label>
+            <label>Date drawn <input name="date" type="date"></label>
+          </div>
+          <label>Description <textarea name="description" rows="3" maxlength="2000"></textarea></label>
+          <button class="primary" type="submit" id="upload-btn">Upload</button>
+        </form>
+      </section>
+
+      <section class="panel" id="messages-panel">
+        <div class="panel-head">
+          <h2>Messages <span class="count" id="msg-count"></span></h2>
+          <p class="hint">Sent from the commissions form on the site. Reply by email.</p>
+        </div>
+        <ol class="msgs" id="msgs"></ol>
+        <p class="hint" id="msgs-empty" hidden>No messages yet. They'll show up here when someone uses the commissions form.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Your sketches <span class="count" id="count"></span></h2>
+          <p class="hint">Changes go live as soon as you save. Hidden sketches stay here but don't show on the site.</p>
+        </div>
+        <ol class="list" id="list"></ol>
+        <p class="hint" id="list-empty" hidden>Nothing uploaded yet. Add your first sketch above.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Site details</h2>
+        <form id="settings-form">
+          <div class="grid">
+            <label>Artist name <input name="name" maxlength="60" required></label>
+            <label>Based in <input name="location" maxlength="80" placeholder="City, country"></label>
+            <label>Public email <input name="email" type="email" maxlength="120"></label>
+            <label>Instagram handle <input name="instagram" maxlength="60" placeholder="yourhandle"></label>
+          </div>
+          <label>Tagline <input name="tagline" maxlength="200"></label>
+          <label>About <textarea name="about" rows="6" maxlength="3000" placeholder="A few lines about you and your drawing. Leave a blank line between paragraphs."></textarea></label>
+          <label class="check"><input type="checkbox" name="commissionsOpen"> Taking commissions now</label>
+          <label>Commissions text <textarea name="commissionsNote" rows="3" maxlength="600"></textarea></label>
+          <button class="primary" type="submit">Save site details</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <datalist id="cat-list"></datalist>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <template id="row-tpl">
+    <li class="row">
+      <div class="thumb"><img alt=""></div>
+      <form class="fields">
+        <div class="grid">
+          <label>Title <input name="title" maxlength="120"></label>
+          <label>Medium <input name="medium" maxlength="80"></label>
+          <label>Category <input name="category" maxlength="40" list="cat-list"></label>
+          <label>Date drawn <input name="date" type="date"></label>
+        </div>
+        <label>Description <textarea name="description" rows="2" maxlength="2000"></textarea></label>
+        <label>Image credit <input name="credit" maxlength="160" placeholder="Only needed for images that aren't your own"></label>
+        <div class="actions">
+          <label class="check"><input type="checkbox" name="featured"> Show at top of home page</label>
+          <label class="check"><input type="checkbox" name="hidden"> Hide from site</label>
+          <span class="spacer"></span>
+          <button type="button" class="ghost" data-act="up" aria-label="Move up">↑</button>
+          <button type="button" class="ghost" data-act="down" aria-label="Move down">↓</button>
+          <label class="ghost file-btn">Replace image<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-act="replace" hidden></label>
+          <button type="button" class="danger" data-act="delete">Delete</button>
+          <button type="submit" class="primary">Save</button>
+        </div>
+      </form>
+    </li>
+  </template>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hand-drawn portraits from your photos</title>
+  <meta name="description" content="Send a photo, get a hand-drawn pencil portrait. Portraits of people and pets, drawn to order and delivered to you.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip" href="#order">Skip to the order form</a>
+
+  <header class="top">
+    <a class="who" href="#top">
+      <span class="avatar" data-avatar></span>
+      <span><strong data-name>Sketchbook</strong><small>Hand-drawn portraits</small></span>
+    </a>
+    <nav class="pill" aria-label="Main">
+      <a href="#work">Drawings</a>
+      <a href="#how">How it works</a>
+      <a href="#prices">Prices</a>
+      <a href="#faq">FAQ</a>
+      <a class="go" href="#order">Order</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero: a drawing that fades into loose pencil lines -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" id="hero-art" aria-hidden="true"><img id="hero-img" alt=""></div>
+      <div class="hero-card">
+        <span class="avatar big" data-avatar></span>
+        <h1 id="hero-title" data-name>Sketchbook</h1>
+        <p id="tagline">Your photo, drawn by hand.</p>
+        <div class="hero-actions">
+          <a class="btn dark" href="#order">Order a portrait</a>
+          <a class="btn ghost" href="#work">See the drawings</a>
+        </div>
+        <p class="status" id="commission-status"></p>
+      </div>
+    </section>
+
+    <!-- Intro bento -->
+    <section class="bento" aria-label="What I draw">
+      <figure class="tile feature" id="feature-tile">
+        <img id="feature-img" alt="">
+        <figcaption><b>Portraits from your photos</b><span>People and pets, in pencil</span></figcaption>
+      </figure>
+      <div class="tile text">
+        <h2>Turn a favourite photo into a drawing you can hold</h2>
+        <p id="commission-note"></p>
+        <a class="btn dark" href="#order">Start my order</a>
+      </div>
+      <ul class="tile perks" aria-label="Why order">
+        <li><b>1</b><span>Send a photo</span></li>
+        <li><b>2</b><span>I draw it by hand</span></li>
+        <li><b>3</b><span>It's delivered to you</span></li>
+      </ul>
+      <div class="tile mini" id="mini-a"></div>
+      <div class="tile mini" id="mini-b"></div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="steps">
+        <li class="step"><div class="shot" data-shot="0"></div><span class="tag">1. Send your photo</span><p>Pick a clear photo and upload it with the form below. Tell me the size and any wishes.</p></li>
+        <li class="step"><div class="shot" data-shot="1"></div><span class="tag">2. I get in touch</span><p>I confirm the details and price with you by WhatsApp, phone or email before I start.</p></li>
+        <li class="step"><div class="shot" data-shot="2"></div><span class="tag">3. I draw it</span><p>Your portrait is drawn by hand, layer by layer, from soft greys to deep darks.</p></li>
+        <li class="step"><div class="shot" data-shot="3"></div><span class="tag">4. Delivered to you</span><p>You see a photo of the finished drawing first, then it's packed and sent to you.</p></li>
+      </ol>
+    </section>
+
+    <!-- Recent work strip -->
+    <section class="strip" aria-label="Recent drawings">
+      <h3>Recent<br>drawings</h3>
+      <div class="strip-row" id="strip"></div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="section" id="work" aria-labelledby="work-title">
+      <div class="head">
+        <h2 id="work-title">Drawings</h2>
+        <p class="muted" id="work-count"></p>
+      </div>
+      <nav class="filters" id="filters" aria-label="Filter drawings" hidden></nav>
+      <div class="gallery" id="gallery"></div>
+      <p class="empty" id="empty" hidden>No drawings here yet. New work will appear on this page.</p>
+    </section>
+
+    <!-- About -->
+    <section class="story" id="about" aria-labelledby="about-title">
+      <div class="story-img" id="story-img"></div>
+      <div class="story-text">
+        <h2 id="about-title">Hi, I'm <span data-name>the artist</span></h2>
+        <div id="about-text"></div>
+        <p class="muted" id="location"></p>
+      </div>
+    </section>
+
+    <!-- Prices -->
+    <section class="section" id="prices" aria-labelledby="prices-title">
+      <div class="head">
+        <h2 id="prices-title">Choose a drawing</h2>
+        <p class="muted" id="price-note">Final price is confirmed with you before I start.</p>
+      </div>
+      <div class="cards" id="packages"></div>
+    </section>
+
+    <!-- Order -->
+    <section class="order" id="order" aria-labelledby="order-title">
+      <div class="order-intro">
+        <h2 id="order-title">Order your portrait</h2>
+        <p>Upload your photo and tell me what you'd like. I'll contact you to confirm the details. You don't pay anything on this form.</p>
+        <ul class="ticks">
+          <li>Clear, well-lit photos give the best result</li>
+          <li>Up to 5 photos, 15 MB each</li>
+          <li>Your photos are private and only used for your drawing</li>
+        </ul>
+        <div class="quick" id="quick-links"></div>
+      </div>
+
+      <form class="form" id="order-form" novalidate>
+        <label class="drop" id="drop">
+          <input type="file" name="photos" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+          <span class="drop-icon" aria-hidden="true">+</span>
+          <span id="drop-text"><b>Add your photo</b><br>Drop it here, or tap to choose</span>
+        </label>
+        <div class="previews" id="previews"></div>
+
+        <label>Which drawing?
+          <select name="package" id="package-select"></select>
+        </label>
+        <div class="row2">
+          <label>Your name <input name="name" autocomplete="name" maxlength="80" required></label>
+          <label>Phone / WhatsApp <input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+91 …"></label>
+        </div>
+        <div class="row2">
+          <label>Email <input name="email" type="email" autocomplete="email" maxlength="120"></label>
+          <label>Needed by <input name="deadline" type="date"></label>
+        </div>
+        <label>Anything I should know?
+          <textarea name="notes" rows="4" maxlength="3000" placeholder="Who is in the photo, the size you want, a gift message, colours to keep or leave out…"></textarea>
+        </label>
+        <label class="hp" aria-hidden="true">Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="form-msg" id="form-msg" role="status"></p>
+        <button class="btn dark wide" type="submit" id="order-btn">Send my order</button>
+        <p class="fine">Add a phone number or an email so I can reach you.</p>
+      </form>
+
+      <div class="thanks" id="thanks" hidden>
+        <span class="check" aria-hidden="true">✓</span>
+        <h3>Thank you, your order is in</h3>
+        <p>Your reference is <strong id="ref"></strong>. I'll contact you soon to confirm the details.</p>
+        <div class="quick" id="thanks-links"></div>
+        <button class="btn ghost" type="button" id="again">Send another</button>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details><summary>How long does a drawing take?</summary><p>Usually <span data-turnaround>about 7 to 10 days</span> from when we confirm the order. If you need it for a date, tell me in the form.</p></details>
+        <details><summary>What kind of photo works best?</summary><p>A sharp, well-lit photo where the face or subject is clear. Photos taken near a window work well. Send the original file rather than a screenshot if you can.</p></details>
+        <details><summary>How do I pay?</summary><p>You don't pay on this website. I'll confirm the price with you directly and we'll agree how to pay before I start.</p></details>
+        <details><summary>How is it delivered?</summary><p>You'll first see a photo of the finished drawing. After that it's packed carefully and sent to the address you give me.</p></details>
+        <details><summary>Can I get changes?</summary><p>Yes. Small changes while I'm working are easy, so just tell me early.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-card">
+      <h3>Let's talk</h3>
+      <p>Questions before you order? Message me.</p>
+      <div class="quick" id="foot-links"></div>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#order">Order</a><a href="#prices">Prices</a><a href="#work">Drawings</a><a href="#faq">FAQ</a>
+    </nav>
+    <p class="copy" id="foot-copy"></p>
+  </footer>
+
+  <a class="fab" id="fab" href="#order">Order a portrait</a>
+
+  <dialog class="viewer" id="viewer" aria-label="Drawing">
+    <div class="viewer-inner">
+      <div class="viewer-art"><img id="v-img" alt=""></div>
+      <aside class="viewer-notes">
+        <h2 id="v-title"></h2>
+        <p class="meta" id="v-meta"></p>
+        <p class="desc" id="v-desc"></p>
+        <a class="btn dark" href="#order" id="v-order">Order something like this</a>
+        <p class="credit" id="v-credit"></p>
+      </aside>
+    </div>
+    <button class="viewer-nav prev" id="v-prev" aria-label="Previous drawing">‹</button>
+    <button class="viewer-nav next" id="v-next" aria-label="Next drawing">›</button>
+    <button class="viewer-close" id="v-close" aria-label="Close">×</button>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
